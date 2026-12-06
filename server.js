@@ -18,4 +18,9 @@ app.get('/mechanics', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
+app.post('/mechanics', async (req, res) => {
+  const { data, error } = await supabase.from('mechanics').insert([req.body]).select().single();
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data);
+});
 app.listen(PORT, () => console.log('Server running on ' + PORT));
