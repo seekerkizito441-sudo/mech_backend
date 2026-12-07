@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mechanic Dashboard - MechConnect</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body style="background:#f8fafc;font-family:sans-serif">
+
+<header style="background:white;padding:16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 5px rgba(0,0,0,0.08)">
+  <div style="display:flex;align-items:center;gap:8px">
+    <div style="background:#f97316;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center">🔧</div>
+    <div><div style="font-weight:800">MechConnect</div><div style="font-size:12px;color:#666">Mechanic Dashboard</div></div>
+  </div>
+  <a href="index.html" style="font-size:14px;color:#f97316;font-weight:700">View Homepage</a>
+</header>
+
+<section style="padding:20px 16px;max-width:600px;margin:0 auto">
+  <!-- PROFILE -->
+  <div style="background:white;border-radius:16px;padding:16px">
+    <h2 style="font-weight:800;font-size:20px">Welcome back 👋</h2>
+    <p style="color:#666;font-size:14px">Enter your phone / email to see your bookings</p>
+    <input id="mechName" placeholder="Your name as registered e.g. Joseph" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:12px">
+    <button onclick="loadMyBookings()" style="width:100%;background:#f97316;color:white;padding:12px;border-radius:10px;font-weight:700;margin-top:10px">View My Bookings</button>
+  </div>
+
+  <!-- STATS -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0">
+    <div style="background:white;border-radius:12px;padding:12px;text-align:center"><div id="statTotal" style="font-weight:800;font-size:20px">0</div><div style="font-size:12px;color:#666">Bookings</div></div>
+    <div style="background:white;border-radius:12px;padding:12px;text-align:center"><div id="statActive" style="font-weight:800;font-size:20px">0</div><div style="font-size:12px;color:#666">Active</div></div>
+    <div style="background:white;border-radius:12px;padding:12px;text-align:center"><div style="font-weight:800;font-size:20px">⭐ <span id="statRating">-</span></div><div style="font-size:12px;color:#666">My Rating</div></div>
+  </div>
+
+  <h3 style="font-weight:800;font-size:18px;margin:10px 0">My Bookings</h3>
+  <div id="bookingsList" style="display:grid;gap:12px">
+    <p style="color:#888;text-align:center;padding:20px">Enter your name above to load bookings</p>
+  </div>
+</section>
+
+<!-- CHAT POPUP -->
+<div id="chatModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:99;align-items:flex-end;justify-content:center">
+  <div style="background:white;width:100%;max-width:500px;height:80%;border-radius:20px 20px 0 0;display:flex;flex-direction:column">
+    <div style="padding:16px;border-bottom:1px solid #eee;display:flex;justify-content:space-between"><b id="chatTitle">Chat</b><button onclick="closeChat()">✕</button></div>
+    <div id="chatMessages" style="flex:1;overflow:auto;padding:16px;display:grid;gap:8px;align-content:start"></div>
+    <div style="padding:12px;display:flex;gap:8px;border-top:1px solid #eee">
+      <input id="chatInput" placeholder="Type message..." style="flex:1;padding:12px;border:1px solid #ddd;border-radius:20px">
+      <button onclick="sendChat()" style="background:#f97316;color:white;padding:10px 18px;border-radius:20px;font-weight:700">Send</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "https://mech-backend-r9qp.onrender.com";
+let myBookings = [];
+let currentChatBooking = null;
+
+async function loadMyBookings(){
+  const name = document.getElementById('mechName').value.trim();
+  if(!name){ alert('Enter your registered name'); return; }
+  document.getElementById('bookingsList').innerHTML = '<p style="text-align:center;padding:20px">Loading...</p>';
+  try{
+    const res = await fetch(`${API}/bookings?mechanic_name=${encodeURIComponent(name)}`);
+    myBookings = await res.json();
+  }catch(e){ myBookings = []; }
+  // Demo fallback if backend has no bookings yet
+  if(!myBookings.length){
+    document.getElementById('bookingsList').innerHTML = '<p style="color:#888;text-align:center;padding:20px">No bookings yet.<br>When a customer books you, they will appear here.</p>';
+  } else { renderBookings(); }
+  document.getElementById('statTotal').textContent = myBookings.length;
+  document.getElementById('statActive').textContent = myBookings.filter(b=>b.status!=='Completed').length;
+}
+
+function renderBookings(){
+  document.getElementById('bookingsList').innerHTML = myBookings.map((b,i)=>`
+    <div style="background:white;border-radius:16px;padding:16px">
+      <div style="display:flex;justify-content:space-between"><b>${b.customer_name||'Customer'}</b><span style="font-size:12px;padding:3px 10px;border-radius:20px;background:${b.status==='Completed'?'#dcfce7':'#fef3c7'}">${b.status||'Pending'}</span></div>
+      <p style="color:#666;font-size:14px;margin:6px 0">📞 ${b.customer_phone||''} • Problem: ${b.problem||'General repair'}</p>
+      ${b.status==='Completed' ? `
+        <p style="color:#888;font-size:13px;background:#f8fafc;padding:10px;border-radius:10px">✅ Job completed - contact closed. Customer will rate you.</p>
+      ` : `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+          <a href="tel:${b.customer_phone}" style="text-align:center;background:#16a34a;color:white;padding:10px;border-radius:10px;font-weight:700">📞 Call Customer</a>
+          <button onclick="openChat(${i})" style="background:#2563eb;color:white;padding:10px;border-radius:10px;font-weight:700">💬 Chat</button>
+        </div>
+        <button onclick="markDone(${i})" style="width:100%;margin-top:8px;background:#f97316;color:white;padding:10px;border-radius:10px;font-weight:700">Mark Job as Done ✅</button>
+      `}
+    </div>`).join('');
+}
+
+function markDone(i){
+  if(!confirm('Mark this job as completed? Call & Chat will close.')) return;
+  myBookings[i].status = 'Completed';
+  // Try save to backend, still update UI even if backend not ready
+  fetch(`${API}/bookings/${myBookings[i].id}/complete`, {method:'POST'}).catch(()=>{});
+  renderBookings();
+  document.getElementById('statActive').textContent = myBookings.filter(b=>b.status!=='Completed').length;
+}
+
+function openChat(i){
+  currentChatBooking = myBookings[i];
+  document.getElementById('chatTitle').textContent = 'Chat with ' + (currentChatBooking.customer_name||'Customer');
+  document.getElementById('chatMessages').innerHTML = '<div style="background:#f1f5f9;padding:10px;border-radius:12px;max-width:80%">Hi, I booked you for: ' + (currentChatBooking.problem||'repair') + '</div>';
+  document.getElementById('chatModal').style.display = 'flex';
+}
+function closeChat(){ document.getElementById('chatModal').style.display = 'none'; }
+function sendChat(){
+  const v = document.getElementById('chatInput').value.trim();
+  if(!v) return;
+  const div = document.createElement('div');
+  div.style.cssText = 'background:#f97316;color:white;padding:10px;border-radius:12px;max-width:80%;justify-self:end';
+  div.textContent = v;
+  document.getElementById('chatMessages').appendChild(div);
+  document.getElementById('chatInput').value = '';
+}
+</script>
+</body>
+</html>
