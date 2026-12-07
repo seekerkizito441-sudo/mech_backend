@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up as Customer - MechConnect</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body style="background:#f8fafc;font-family:sans-serif">
+<header style="background:white;padding:16px;display:flex;justify-content:space-between">
+  <b>🔧 MechConnect</b><a href="index.html" style="color:#f97316;font-weight:700;font-size:14px">Back to Home</a>
+</header>
+<section style="padding:20px 16px;max-width:500px;margin:0 auto">
+  <div style="background:white;border-radius:16px;padding:20px">
+    <h1 style="font-size:22px;font-weight:800">Sign Up as Customer</h1>
+    <p style="color:#666;font-size:14px;margin:6px 0 16px">Book mechanics, chat/call during job, rate after work.</p>
+    <div id="signupForm">
+      <input id="name" placeholder="Full Name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px">
+      <input id="email" type="email" placeholder="Email e.g. you@gmail.com" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px">
+      <input id="password" type="password" placeholder="Create Password (min 6 chars)" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px">
+      <input id="phone" placeholder="Phone e.g. 0706..." style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px">
+      <button onclick="registerCustomer()" style="width:100%;background:#f97316;color:white;padding:13px;border-radius:10px;font-weight:700">Create Account</button>
+      <p id="msg" style="margin-top:12px;font-size:14px;text-align:center"></p>
+      <p style="text-align:center;font-size:13px;color:#666;margin-top:10px">Are you a mechanic? <a href="signup.html" style="color:#f97316;font-weight:700">Join as Mechanic</a></p>
+    </div>
+    <div id="verifyBox" style="display:none;text-align:center">
+      <div style="font-size:40px">📧</div>
+      <h2 style="font-weight:800;margin:10px 0">Verify Your Email</h2>
+      <p style="color:#666;font-size:14px">We sent a verification link to<br><b id="verifyEmailText"></b></p>
+      <button onclick="goHome()" style="width:100%;background:#16a34a;color:white;padding:12px;border-radius:10px;font-weight:700;margin-top:12px">✅ I've Verified - Find Mechanics</button>
+    </div>
+  </div>
+</section>
+<script>
+function registerCustomer(){
+  const name=document.getElementById('name').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const pass=document.getElementById('password').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  const msg=document.getElementById('msg');
+  if(!name||!email||!pass||!phone){msg.textContent="Please fill all fields";msg.style.color="red";return;}
+  if(pass.length<6){msg.textContent="Password min 6 chars";msg.style.color="red";return;}
+  if(!email.includes("@")){msg.textContent="Enter valid email";msg.style.color="red";return;}
+  localStorage.setItem('custName',name);
+  localStorage.setItem('custEmail',email);
+  localStorage.setItem('custPhone',phone);
+  document.getElementById('signupForm').style.display='none';
+  document.getElementById('verifyBox').style.display='block';
+  document.getElementById('verifyEmailText').textContent=email;
+}
+function goHome(){ window.location.href="index.html"; }
+</script>
+</body>
+</html>
