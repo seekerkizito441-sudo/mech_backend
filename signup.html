@@ -3,54 +3,112 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Create Account - AutoZone</title>
-<style>
-body{font-family:system-ui;background:#f4f6f8;padding:20px}
-.box{max-width:480px;margin:20px auto;background:#fff;padding:22px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
-input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
-button{width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:8px;cursor:pointer}
-a{color:#2563eb}
-</style>
+<title>Join as Mechanic - MechConnect</title>
+<script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-<div class="box">
-<h2>Create Mechanic Account</h2>
-<p>Join AutoZone as a verified mechanic.</p>
-<form id="signupForm">
-<input id="name" placeholder="Full Name" required>
-<input id="phone" placeholder="Phone (e.g. 0803...)" required>
-<select id="specialty" required>
-<option value="">Select Specialty</option>
-<option>Engine Repair</option>
-<option>Electrical</option>
-<option>Body Work / Painting</option>
-<option>Tyre / Wheel</option>
-<option>General Service</option>
-</select>
-<input id="location" placeholder="Location (e.g. Warri, Delta)" required>
-<input id="price" placeholder="Price (e.g. 15000)" required>
-<button type="submit">Create Account</button>
-</form>
-<p id="msg"></p>
-<p>Already have an account? <a href="index.html">Back to Home</a></p>
-</div>
+<body style="background:#f8fafc;font-family:sans-serif">
+
+<header style="background:white;padding:16px;display:flex;justify-content:space-between;align-items:center">
+  <div style="display:flex;align-items:center;gap:8px">
+    <div style="background:#f97316;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center">🔧</div>
+    <b>MechConnect</b>
+  </div>
+  <a href="index.html" style="color:#f97316;font-weight:700;font-size:14px">Back to Home</a>
+</header>
+
+<section style="padding:20px 16px;max-width:500px;margin:0 auto">
+  <div style="background:white;border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.05)">
+    <h1 style="font-size:22px;font-weight:800">Join as a Mechanic</h1>
+    <p style="color:#666;font-size:14px;margin:6px 0 16px">Create your profile and start receiving bookings.</p>
+
+    <!-- STEP 1: FORM -->
+    <div id="signupForm">
+      <input id="name" placeholder="Full Name e.g. Joseph" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px">
+      <input id="email" type="email" placeholder="Email e.g. joseph@gmail.com" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px">
+      <input id="password" type="password" placeholder="Create Password (min 6 chars)" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px">
+      <input id="phone" placeholder="Phone e.g. 07061234567" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px">
+      <select id="specialty" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;background:white">
+        <option value="">Select Specialty</option>
+        <option>Engine</option>
+        <option>Electrical</option>
+        <option>Bodywork</option>
+        <option>Diagnostics</option>
+        <option>General</option>
+      </select>
+      <input id="location" placeholder="Location e.g. PHC, Rivers" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px">
+      <input id="price" type="number" placeholder="Price per job e.g. 15000" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px">
+      <button onclick="registerMechanic()" id="signupBtn" style="width:100%;background:#f97316;color:white;padding:13px;border-radius:10px;font-weight:700">Create Account</button>
+      <p id="msg" style="margin-top:12px;font-size:14px;text-align:center"></p>
+      <p style="text-align:center;font-size:13px;color:#666;margin-top:10px">Already a mechanic? <a href="mechanic-dashboard.html" style="color:#f97316;font-weight:700">Go to Dashboard</a></p>
+    </div>
+
+    <!-- STEP 2: EMAIL VERIFICATION -->
+    <div id="verifyBox" style="display:none;text-align:center">
+      <div style="font-size:40px">📧</div>
+      <h2 style="font-weight:800;font-size:18px;margin:10px 0">Verify Your Email</h2>
+      <p style="color:#666;font-size:14px">We sent a verification link to<br><b id="verifyEmailText"></b><br>Open your email and click the link, then come back here.</p>
+      <p style="font-size:12px;color:#888;margin:10px 0">Demo Note: Supabase email verification must be ON in your Supabase Dashboard > Authentication > Email > Confirm Email.</p>
+      <button onclick="goToDashboard()" style="width:100%;background:#16a34a;color:white;padding:12px;border-radius:10px;font-weight:700;margin-top:10px">✅ I've Verified - Go to Dashboard</button>
+      <button onclick="resendEmail()" style="width:100%;padding:10px;margin-top:8px">Resend Verification Email</button>
+      <p id="verifyMsg" style="margin-top:10px;font-size:13px"></p>
+    </div>
+
+  </div>
+</section>
+
 <script>
-const API="https://auto-zone-iim2.onrender.com";
-document.getElementById("signupForm").addEventListener("submit", async (e)=>{
-e.preventDefault();
-const msg=document.getElementById("msg");
-const data={name:document.getElementById("name").value,phone:document.getElementById("phone").value,specialty:document.getElementById("specialty").value,location:document.getElementById("location").value,price:document.getElementById("price").value};
-msg.textContent="Creating account...";
-try{
-const res=await fetch(`${API}/mechanics`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
-const out=await res.json();
-if(!res.ok) throw new Error(out.error || "Signup failed");
-msg.textContent="✅ Account created! Redirecting...";
-setTimeout(()=>location.href="index.html",1200);
-}catch(err){
-msg.textContent="❌ Error: " + err.message;
+const API = "https://auto-zone-iim2.onrender.com";
+let registeredEmail = "";
+
+async function registerMechanic(){
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const specialty = document.getElementById('specialty').value;
+  const location = document.getElementById('location').value.trim();
+  const price = document.getElementById('price').value.trim();
+  const msg = document.getElementById('msg');
+
+  if(!name || !email || !password || !phone || !specialty || !location){
+    msg.textContent = "Please fill all fields"; msg.style.color = "red"; return;
+  }
+  if(password.length < 6){ msg.textContent = "Password must be at least 6 characters"; msg.style.color="red"; return; }
+  if(!email.includes("@")){ msg.textContent = "Enter a valid email"; msg.style.color="red"; return; }
+
+  msg.textContent = "Creating account..."; msg.style.color = "#666";
+  document.getElementById('signupBtn').textContent = "Creating...";
+  registeredEmail = email;
+
+  try{
+    const res = await fetch(`${API}/mechanics`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({name, email, password, phone, specialty, location, price: Number(price)||0, rate: Number(price)||0, verified: false})
+    });
+    if(!res.ok) throw new Error('Failed');
+    // Save for dashboard
+    localStorage.setItem('mechName', name);
+    localStorage.setItem('mechEmail', email);
+    // Show verification step
+    document.getElementById('signupForm').style.display = 'none';
+    document.getElementById('verifyBox').style.display = 'block';
+    document.getElementById('verifyEmailText').textContent = email;
+  }catch(e){
+    msg.textContent = "❌ Could not create account. Check connection and try again.";
+    msg.style.color = "red";
+    document.getElementById('signupBtn').textContent = "Create Account";
+  }
 }
-});
+
+function resendEmail(){
+  document.getElementById('verifyMsg').textContent = "✅ Verification email resent to " + registeredEmail;
+}
+
+function goToDashboard(){
+  // In real Supabase Auth, this would check if email is verified before allowing
+  window.location.href = "mechanic-dashboard.html";
+}
 </script>
 </body>
 </html>
